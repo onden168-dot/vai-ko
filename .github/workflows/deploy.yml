@@ -21,9 +21,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack uploaded source (first run only)
         run: |
-          if [ -f bootstrap.tar.gz ]; then
-            tar xzf bootstrap.tar.gz
-            rm bootstrap.tar.gz
+          if ls bundle-*.json >/dev/null 2>&1; then
+            node -e 'const fs=require("fs"),p=require("path");for(const f of fs.readdirSync(".").filter(n=>/^bundle-[0-9]+[.]json$/.test(n)).sort()){for(const [file,lines] of JSON.parse(fs.readFileSync(f,"utf8"))){fs.mkdirSync(p.dirname(file),{recursive:true});fs.writeFileSync(file,lines.join("\n"))}fs.unlinkSync(f)}'
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
