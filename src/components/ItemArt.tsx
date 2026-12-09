@@ -1,0 +1,66 @@
+import type { ItemBadge, ItemKind } from "@/lib/types";
+
+function Emblem({ kind, color }: { kind: ItemKind; color: string }) {
+  if (kind === "rank") {
+    return (
+      <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
+        <path d="M50 6l36 14v28c0 22-15 38-36 46C29 86 14 70 14 48V20z" fill={color} />
+        <path d="M50 6l36 14v28c0 22-15 38-36 46z" fill="#000" opacity="0.18" />
+        <path d="M50 16l27 10v22c0 16-11 29-27 35-16-6-27-19-27-35V26z" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="2.5" />
+        <path d="M30 56l8-18 12 10 12-10 8 18z" fill="#fff" />
+        <rect x="30" y="58" width="40" height="6" rx="2" fill="#fff" />
+      </svg>
+    );
+  }
+  if (kind === "gamepass") {
+    return (
+      <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
+        <rect x="8" y="22" width="84" height="56" rx="12" fill={color} />
+        <rect x="8" y="50" width="84" height="28" rx="12" fill="#000" opacity="0.18" />
+        <circle cx="8" cy="50" r="8" fill="#0e0b16" />
+        <circle cx="92" cy="50" r="8" fill="#0e0b16" />
+        <path d="M56 30L40 54h11l-4 16 16-24H52z" fill="#fff" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
+      <path d="M34 12h32l22 16-10 16-8-5v49H30V39l-8 5-10-16z" fill={color} />
+      <path d="M50 12v77H30V39l-8 5-10-16 22-16z" fill="#fff" opacity="0.08" />
+      <path d="M38 12c2 8 22 8 24 0" fill="none" stroke="#fff" strokeOpacity="0.6" strokeWidth="2.5" />
+      <path d="M44 48c4-6 12-6 14 0-6-2-10 2-8 8-4-2-6-5-6-8z" fill="#fff" opacity="0.85" />
+    </svg>
+  );
+}
+
+/** Original artwork for a shop item (no third-party logos). */
+export default function ItemArt({
+  kind,
+  color,
+  badge = "",
+  size = "md",
+  className = "",
+}: {
+  kind: ItemKind;
+  color: string;
+  badge?: ItemBadge;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}) {
+  const emblem = size === "lg" ? "h-44 w-44 sm:h-52 sm:w-52" : size === "sm" ? "h-24 w-24" : "h-32 w-32";
+  return (
+    <div
+      className={`relative grid aspect-[1.35/1] w-full place-items-center overflow-hidden rounded-2xl border border-white/10 ${className}`}
+      style={{ background: `radial-gradient(90% 80% at 50% 10%, ${color}55, transparent 60%), #0e0b16` }}
+    >
+      <div className="absolute inset-0 bg-[linear-gradient(115deg,transparent_30%,rgba(255,255,255,0.12)_45%,transparent_60%)] bg-[length:200%_100%] opacity-0 transition-opacity duration-500 group-hover:animate-shimmer group-hover:opacity-100" />
+      <div className="absolute -bottom-10 left-1/2 h-32 w-48 -translate-x-1/2 rounded-full blur-3xl" style={{ background: `${color}66` }} />
+      {badge && (
+        <span className="absolute top-3 left-3 rounded-full bg-brand-gradient px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase shadow">{badge}</span>
+      )}
+      <div className={`relative ${emblem} drop-shadow-[0_14px_20px_rgba(0,0,0,0.6)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.03]`}>
+        <Emblem kind={kind} color={color} />
+      </div>
+    </div>
+  );
+}
