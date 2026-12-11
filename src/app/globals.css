@@ -255,3 +255,10 @@
 }
 .edge-pulse { animation: edge-pulse 3.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .edge-pulse { animation: none; } }
+
+/* Buy popup */
+@keyframes buy-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes buy-rise { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
+.buy-overlay { animation: buy-fade 0.2s ease-out; }
+.buy-sheet { animation: buy-rise 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2); box-shadow: 0 0 0 1px rgb(244 63 94 / 0.35), 0 30px 80px -20px rgb(220 38 38 / 0.55); }
+@media (prefers-reduced-motion: reduce) { .buy-overlay, .buy-sheet { animation: none; } }
