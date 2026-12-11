@@ -1,4 +1,4 @@
-import type { ItemBadge, ItemKind, ShopData, ShopItem, ThemeName } from "./types";
+import type { ItemBadge, ItemKind, ShopData, ThemeName } from "./types";
 
 /**
  * The published shop. This file is what every visitor sees.
@@ -6,64 +6,58 @@ import type { ItemBadge, ItemKind, ShopData, ShopItem, ThemeName } from "./types
  * To change the live shop: edit in Admin → "Publish", copy the generated JSON,
  * and replace DEFAULT_SHOP below (or ask Claude to commit it). Then redeploy.
  */
-const t = "2026-12-09T00:00:00.000Z";
-
-function item(
-  id: string,
-  kind: ItemKind,
-  name: string,
-  robuxPrice: number,
-  color: string,
-  perks: string[],
-  description: string,
-  badge: ItemBadge = "",
-  featured = false,
-): ShopItem {
-  return { id, kind, name, robuxPrice, color, perks, description, badge, featured, robloxUrl: "", active: true, createdAt: t, updatedAt: t };
-}
-
 export const DEFAULT_SHOP: ShopData = {
   version: 1,
   settings: {
     shopName: "VAI KO",
     tagline: "Official Shop",
-    heroTitle: "Rank up in",
-    heroHighlight: "VAI KO VC",
-    heroSubtitle:
-      "Get VIP ranks, game passes and VAI KO outfits. Every purchase is made safely on Roblox — you never share your password.",
-    announcement: "New ranks are coming soon — join the group to get notified!",
+    heroTitle: "Welcome to",
+    heroHighlight: "VAI KO",
+    heroSubtitle: "Premium items for VAI KO VC. Every purchase is made safely on Roblox — you never share your password.",
+    announcement: "New items are coming soon!",
     showAnnouncement: true,
-    theme: "inferno",
+    theme: "crimson",
     gameUrl: "",
     groupUrl: "",
     supportText: "Need help with a purchase? Message the VAI KO team in our Roblox group.",
     footerText: "VAI KO",
   },
-  items: [
-    item("rank-vip", "rank", "VIP Rank", 99, "#22c55e", ["VIP tag above your head", "VIP chat colour", "Access to VIP area"], "Stand out in VAI KO VC with the VIP rank.", "", true),
-    item("rank-mvp", "rank", "MVP Rank", 299, "#3b82f6", ["Everything in VIP", "MVP tag and trail", "2× daily rewards"], "For players who want more — MVP rank with extra rewards.", "Popular", true),
-    item("rank-legend", "rank", "LEGEND Rank", 799, "#f59e0b", ["Everything in MVP", "Golden LEGEND tag", "Exclusive LEGEND aura", "Priority in events"], "The top rank in VAI KO VC.", "Best value", true),
-    item("pass-speed", "gamepass", "2× Speed", 149, "#ef4444", ["Run twice as fast", "Works in every round"], "Move faster around the map."),
-    item("pass-cash", "gamepass", "2× Cash", 249, "#a855f7", ["Double cash from every activity"], "Earn twice as much cash in game.", "New"),
-    item("ugc-hoodie", "ugc", "VAI KO Red Dragon Hoodie", 75, "#dc2626", ["3D layered clothing", "Fits all avatars"], "The official VAI KO red dragon hoodie for your avatar."),
-    item("ugc-pants", "ugc", "VAI KO Pants", 60, "#18181b", ["3D layered clothing", "Matches the hoodie"], "Complete the VAI KO look."),
-  ],
+  items: [],
 };
 
 export const KIND_LABEL: Record<ItemKind, string> = {
   rank: "Rank",
   gamepass: "Game Pass",
   ugc: "Clothing",
+  other: "Item",
 };
 
 export const THEMES: Record<ThemeName, { label: string; from: string; via: string; to: string; glowA: string; glowB: string }> = {
+  crimson: { label: "Crimson (deep red)", from: "#7f1d1d", via: "#dc2626", to: "#f43f5e", glowA: "rgba(185,28,28,0.32)", glowB: "rgba(244,63,94,0.18)" },
   royal: { label: "Royal (purple → red)", from: "#7c3aed", via: "#a855f7", to: "#ef4444", glowA: "rgba(126,34,206,0.28)", glowB: "rgba(220,38,38,0.16)" },
   inferno: { label: "Inferno (red → orange)", from: "#be123c", via: "#ef4444", to: "#f97316", glowA: "rgba(190,18,60,0.28)", glowB: "rgba(249,115,22,0.16)" },
   neon: { label: "Neon (cyan → violet)", from: "#0891b2", via: "#6366f1", to: "#c026d3", glowA: "rgba(8,145,178,0.25)", glowB: "rgba(192,38,211,0.18)" },
   gold: { label: "Gold (amber → rose)", from: "#b45309", via: "#f59e0b", to: "#e11d48", glowA: "rgba(180,83,9,0.25)", glowB: "rgba(225,29,72,0.16)" },
 };
 
+export const LOW_STOCK = 5;
+
+export type StockState = "unlimited" | "in_stock" | "low" | "sold_out";
+
+export function stockState(item: { stock: number | null }): StockState {
+  if (item.stock === null) return "unlimited";
+  if (item.stock <= 0) return "sold_out";
+  if (item.stock <= LOW_STOCK) return "low";
+  return "in_stock";
+}
+
 export const BADGES: ItemBadge[] = ["", "Popular", "Best value", "New", "Limited"];
+
+/** Pictures: uploaded data URLs (png/jpeg/webp) or https links. */
+export function isSafeImage(src: string | undefined): src is string {
+  if (!src) return false;
+  return /^data:image\/(png|jpe?g|webp|gif);base64,/.test(src) || /^https:\/\//.test(src);
+}
 
 /** Only allow links to roblox.com, so the shop can never send buyers to a fake payment page. */
 export function isRobloxUrl(url: string): boolean {

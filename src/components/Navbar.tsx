@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ADMIN_PATH } from "@/lib/config";
 import { useStore } from "@/lib/store-context";
 import { CloseIcon, LogoutIcon, MenuIcon } from "./Icons";
 import Logo from "./Logo";
@@ -13,13 +14,21 @@ export default function Navbar() {
   const router = useRouter();
   const { isAdmin, logout } = useStore();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => setOpen(false), [pathname]);
 
   const links = [
     { href: "/", label: "Home" },
     { href: "/store", label: "Shop" },
-    ...(isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
+    ...(isAdmin ? [{ href: ADMIN_PATH, label: "Studio" }] : []),
   ];
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -29,15 +38,15 @@ export default function Navbar() {
   }
 
   return (
-    <header className="glass-strong sticky top-0 z-40 border-x-0 border-t-0">
-      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6" aria-label="Main">
+    <header className={`glass-strong sticky top-0 z-40 border-x-0 border-t-0 transition-shadow duration-300 ${scrolled ? "nav-scrolled" : ""}`}>
+      <nav className={`mx-auto flex max-w-7xl transition-[height] duration-300 ${scrolled ? "h-14" : "h-16"} items-center justify-between px-4 sm:px-6`} aria-label="Main">
         <Logo />
         <ul className="hidden items-center gap-1 md:flex">
           {links.map((l) => (
             <li key={l.href}>
               <Link
                 href={l.href}
-                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition ${
                   isActive(l.href) ? "bg-white/10 text-white" : "text-zinc-400 hover:bg-white/5 hover:text-white"
                 }`}
               >

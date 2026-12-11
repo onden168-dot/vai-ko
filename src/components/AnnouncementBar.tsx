@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ADMIN_PATH } from "@/lib/config";
 import { useStore } from "@/lib/store-context";
 
 export default function AnnouncementBar() {
@@ -10,7 +11,7 @@ export default function AnnouncementBar() {
       {hasDraft && (
         <div className="relative z-50 bg-amber-400 px-4 py-1.5 text-center text-xs font-semibold text-black" data-testid="draft-bar">
           Preview of unpublished changes — only you can see this.{" "}
-          <Link href="/admin" className="underline">Publish in Admin</Link>
+          <Link href={ADMIN_PATH} className="underline">Publish in Studio</Link>
         </div>
       )}
       {settings.showAnnouncement && settings.announcement.trim() && (

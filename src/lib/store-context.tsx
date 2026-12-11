@@ -10,7 +10,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ADMIN_PASSWORD_HASH, DRAFT_KEY, SESSION_KEY } from "./config";
 import { hashPassword, uid } from "./format";
-import { DEFAULT_SHOP, isRobloxUrl } from "./shop-data";
+import { DEFAULT_SHOP, isRobloxUrl, isSafeImage } from "./shop-data";
 import type { ItemInput, ShopData, ShopItem, ShopSettings } from "./types";
 
 type Result<T = undefined> = { ok: true; data?: T } | { ok: false; error: string };
@@ -30,6 +30,7 @@ interface StoreContextValue {
   updateItem: (id: string, input: Partial<ItemInput>) => Result;
   deleteItem: (id: string) => Result;
   moveItem: (id: string, dir: -1 | 1) => void;
+  setStock: (id: string, stock: number | null) => Result;
   discardDraft: () => void;
   exportJson: () => string;
   importJson: (json: string) => Result;
@@ -39,6 +40,15 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 
 function clone(d: ShopData): ShopData {
   return JSON.parse(JSON.stringify(d)) as ShopData;
+}
+
+/** Older saved data has no stock field: treat it as unlimited. */
+function normalize(d: ShopData): ShopData {
+  return {
+    ...d,
+    settings: { ...DEFAULT_SHOP.settings, ...d.settings },
+    items: d.items.map((i) => ({ ...i, stock: i.stock === undefined ? null : i.stock })),
+  };
 }
 
 function isShopData(v: unknown): v is ShopData {
@@ -53,6 +63,11 @@ function validateItem(input: Partial<ItemInput>): string | null {
     return "Robux price must be a whole number, 1 or more.";
   if (input.robloxUrl !== undefined && input.robloxUrl.trim() !== "" && !isRobloxUrl(input.robloxUrl))
     return "The link must be a https://www.roblox.com/... Game Pass or item link.";
+  if (input.image !== undefined && input.image !== "" && !isSafeImage(input.image))
+    return "The picture must be an uploaded image (PNG, JPG, WebP or GIF).";
+  if (input.image && input.image.length > 450_000) return "The picture is too large. Try a smaller image.";
+  if (input.stock !== undefined && input.stock !== null && (!Number.isInteger(input.stock) || input.stock < 0))
+    return "Stock must be a whole number, 0 or more (or unlimited).";
   return null;
 }
 
@@ -96,7 +111,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (raw) {
         try {
           const parsed: unknown = JSON.parse(raw);
-          if (isShopData(parsed)) setDraft({ ...parsed, settings: { ...DEFAULT_SHOP.settings, ...parsed.settings } });
+          if (isShopData(parsed)) setDraft(normalize(parsed));
         } catch {
           /* ignore broken draft */
         }
@@ -125,6 +140,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const h = await hashPassword(password);
     if (h !== ADMIN_PASSWORD_HASH) return { ok: false, error: "Wrong password." };
     writeLocal(SESSION_KEY, h);
+    // Pick up a draft saved in an earlier session before the save effect runs, so it is never wiped.
+    const raw = readLocal(DRAFT_KEY);
+    if (raw) {
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (isShopData(parsed)) setDraft(normalize(parsed));
+      } catch {
+        /* ignore broken draft */
+      }
+    }
     setIsAdmin(true);
     return { ok: true };
   }, []);
@@ -204,6 +229,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     [edit],
   );
 
+  const setStock = useCallback(
+    (id: string, stock: number | null): Result => {
+      const g = guard();
+      if (g) return g;
+      const err = validateItem({ stock });
+      if (err) return { ok: false, error: err };
+      const now = new Date().toISOString();
+      edit((d) => ({ ...d, items: d.items.map((i) => (i.id === id ? { ...i, stock, updatedAt: now } : i)) }));
+      return { ok: true };
+    },
+    [edit],
+  );
+
   const discardDraft = useCallback(() => setDraft(null), []);
 
   const exportJson = useCallback(() => JSON.stringify(shown, null, 2), [shown]);
@@ -217,7 +255,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const err = validateItem(i);
         if (err) return { ok: false, error: `${i.name}: ${err}` };
       }
-      setDraft({ ...parsed, settings: { ...DEFAULT_SHOP.settings, ...parsed.settings } });
+      setDraft(normalize(parsed));
       return { ok: true };
     } catch {
       return { ok: false, error: "Could not read that JSON." };
@@ -238,6 +276,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     updateItem,
     deleteItem,
     moveItem,
+    setStock,
     discardDraft,
     exportJson,
     importJson,

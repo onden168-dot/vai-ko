@@ -20,3 +20,9 @@ export const SESSION_KEY = "vaiko_admin_session_v1";
 export const ADMIN_PASSWORD_HASH =
   process.env.NEXT_PUBLIC_ADMIN_PASSWORD_HASH ||
   "ac7e96cba918e18417245085304b5e93570b2cb2214a5c2c10539237cc568367";
+
+/**
+ * Unlisted address of the admin editor. Nothing on the public site links here.
+ * The folder src/app/studio-1e8c7c54 must use the same name.
+ */
+export const ADMIN_PATH = "/studio-1e8c7c54";

@@ -1,7 +1,7 @@
 export function PageHeader({ eyebrow, title, subtitle }: { eyebrow?: string; title: string; subtitle?: string }) {
   return (
     <div className="animate-fade-up mb-8">
-      {eyebrow && <p className="text-xs font-semibold tracking-[0.2em] text-purple-400 uppercase">{eyebrow}</p>}
+      {eyebrow && <p className="text-xs font-semibold tracking-[0.2em] text-red-400 uppercase">{eyebrow}</p>}
       <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{title}</h1>
       {subtitle && <p className="mt-2 max-w-2xl text-zinc-400">{subtitle}</p>}
     </div>
@@ -12,7 +12,7 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
     <div className="flex min-h-[40vh] items-center justify-center" role="status">
       <div className="flex items-center gap-3 text-zinc-400">
-        <span className="h-5 w-5 animate-spin rounded-full border-2 border-purple-400 border-t-transparent" />
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-red-400 border-t-transparent" />
         {label}
       </div>
     </div>

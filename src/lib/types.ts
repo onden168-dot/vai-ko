@@ -1,4 +1,4 @@
-export type ItemKind = "rank" | "gamepass" | "ugc";
+export type ItemKind = "rank" | "gamepass" | "ugc" | "other";
 
 export type ItemBadge = "" | "Popular" | "Best value" | "New" | "Limited";
 
@@ -14,8 +14,12 @@ export interface ShopItem {
   /** Full Roblox URL of the Game Pass or Marketplace item. Empty = "Coming soon". */
   robloxUrl: string;
   badge: ItemBadge;
+  /** Optional picture (resized data URL uploaded in the Studio). Falls back to the drawn emblem. */
+  image?: string;
   /** Accent colour for the item artwork. */
   color: string;
+  /** Units left for limited items; null = unlimited (normal Game Passes). Updated by the admin. */
+  stock: number | null;
   active: boolean;
   featured: boolean;
   createdAt: string;
@@ -24,7 +28,7 @@ export interface ShopItem {
 
 export type ItemInput = Omit<ShopItem, "id" | "createdAt" | "updatedAt">;
 
-export type ThemeName = "royal" | "inferno" | "neon" | "gold";
+export type ThemeName = "crimson" | "royal" | "inferno" | "neon" | "gold";
 
 /** Everything the admin can edit about the shop's look, copy and links. */
 export interface ShopSettings {

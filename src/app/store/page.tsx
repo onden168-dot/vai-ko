@@ -10,14 +10,15 @@ import { useStore } from "@/lib/store-context";
 import type { ItemKind } from "@/lib/types";
 
 type Sort = "featured" | "price_asc" | "price_desc";
-const KINDS: (ItemKind | "all")[] = ["all", "rank", "gamepass", "ugc"];
+const KINDS: (ItemKind | "all")[] = ["all", "rank", "gamepass", "ugc", "other"];
+const TAB_LABEL: Record<ItemKind | "all", string> = { all: "All", rank: "Ranks", gamepass: "Game Passes", ugc: "Clothing", other: "Items" };
 
 function StoreContent() {
   const params = useSearchParams();
   const { items } = useStore();
   const initialKind = params.get("kind");
   const [kind, setKind] = useState<ItemKind | "all">(
-    initialKind === "rank" || initialKind === "gamepass" || initialKind === "ugc" ? initialKind : "all",
+    initialKind === "rank" || initialKind === "gamepass" || initialKind === "ugc" || initialKind === "other" ? initialKind : "all",
   );
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [sort, setSort] = useState<Sort>("featured");
@@ -52,12 +53,12 @@ function StoreContent() {
               kind === k ? "bg-brand-gradient text-white" : "glass text-zinc-300 hover:bg-white/10"
             }`}
           >
-            {k === "all" ? "All" : KIND_LABEL[k] + (k === "gamepass" ? "es" : k === "ugc" ? "" : "s")}
+            {TAB_LABEL[k]}
           </button>
         ))}
       </div>
 
-      <div className="card mb-6 grid gap-3 p-4 sm:grid-cols-[2fr_1fr]">
+      <div className="card reveal mb-6 grid gap-3 p-4 sm:grid-cols-[2fr_1fr]">
         <div className="relative">
           <label htmlFor="store-search" className="sr-only">Search</label>
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-zinc-500" />
@@ -72,7 +73,12 @@ function StoreContent() {
 
       <p className="mb-4 text-sm text-zinc-400" data-testid="result-count">{results.length} {results.length === 1 ? "item" : "items"}</p>
 
-      {results.length === 0 ? (
+      {items.filter((i) => i.active).length === 0 ? (
+        <div className="card edge-pulse reveal p-12 text-center" data-testid="empty-shop">
+          <p className="text-gradient-animated text-3xl font-black">Coming soon</p>
+          <p className="mt-3 text-zinc-400">New items are being added. Check back soon!</p>
+        </div>
+      ) : results.length === 0 ? (
         <div className="card p-10 text-center">
           <p className="text-lg font-semibold text-white">Nothing found</p>
           <button type="button" className="btn-ghost mt-6" onClick={() => { setQuery(""); setKind("all"); }}>Show everything</button>

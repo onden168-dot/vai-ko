@@ -7,6 +7,7 @@ import BuyButton from "@/components/BuyButton";
 import { InfoIcon } from "@/components/Icons";
 import ItemArt from "@/components/ItemArt";
 import ItemCard from "@/components/ItemCard";
+import StockBadge from "@/components/StockBadge";
 import { Container, Loading } from "@/components/PageShell";
 import { formatRobux } from "@/lib/format";
 import { KIND_LABEL } from "@/lib/shop-data";
@@ -33,7 +34,9 @@ function ItemView() {
   const how =
     item.kind === "ugc"
       ? "After buying, the item is in your Roblox inventory. Equip it from the Avatar editor."
-      : "After buying, rejoin VAI KO VC. Your rank or pass activates automatically.";
+      : item.kind === "other"
+        ? "After buying, rejoin VAI KO VC to receive it."
+        : "After buying, rejoin VAI KO VC. Your rank or pass activates automatically.";
 
   return (
     <Container>
@@ -43,11 +46,14 @@ function ItemView() {
         <span className="text-zinc-300">{item.name}</span>
       </nav>
       <div className="grid gap-10 lg:grid-cols-2">
-        <div className="group animate-fade-up">
-          <ItemArt kind={item.kind} color={item.color} badge={item.badge} size="lg" className="shadow-2xl shadow-black/70" />
+        <div className="group animate-fade-up float-soft">
+          <ItemArt kind={item.kind} color={item.color} image={item.image} alt={item.name} badge={item.badge} size="lg" className="shadow-2xl shadow-black/70" />
         </div>
         <div className="animate-fade-up [animation-delay:80ms]">
-          <span className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">{KIND_LABEL[item.kind]}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">{KIND_LABEL[item.kind]}</span>
+            <StockBadge item={item} />
+          </div>
           <h1 className="mt-2 text-3xl font-extrabold text-white sm:text-4xl" data-testid="item-title">{item.name}</h1>
           <p className="mt-4 text-4xl font-black text-white">{formatRobux(item.robuxPrice)}</p>
           <p className="mt-5 leading-relaxed text-zinc-300">{item.description}</p>

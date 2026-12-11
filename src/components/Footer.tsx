@@ -20,16 +20,18 @@ export default function Footer() {
             <li><Link className="hover:text-white" href="/store?kind=rank">Ranks</Link></li>
             <li><Link className="hover:text-white" href="/store?kind=gamepass">Game Passes</Link></li>
             <li><Link className="hover:text-white" href="/store?kind=ugc">Clothing</Link></li>
+            <li><Link className="hover:text-white" href="/store?kind=other">Items</Link></li>
           </ul>
         </div>
+        {(isRobloxUrl(settings.gameUrl) || isRobloxUrl(settings.groupUrl)) && (
         <div>
           <h3 className="text-sm font-semibold text-white">Roblox</h3>
           <ul className="mt-3 space-y-2 text-sm text-zinc-400">
             {isRobloxUrl(settings.gameUrl) && <li><a className="hover:text-white" href={settings.gameUrl} target="_blank" rel="noopener noreferrer">Play the game</a></li>}
             {isRobloxUrl(settings.groupUrl) && <li><a className="hover:text-white" href={settings.groupUrl} target="_blank" rel="noopener noreferrer">Join the group</a></li>}
-            <li><Link className="hover:text-white" href="/login">Admin</Link></li>
           </ul>
         </div>
+        )}
       </div>
       <div className="border-t border-white/5 px-4 py-6 text-center text-xs leading-relaxed text-zinc-500 sm:px-6">
         <p>All purchases are completed on Roblox. We will never ask for your Roblox password.</p>
