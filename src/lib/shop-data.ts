@@ -16,11 +16,15 @@ export const DEFAULT_SHOP: ShopData = {
     heroSubtitle: "Premium items for VAI KO VC. Every purchase is made safely on Roblox — you never share your password.",
     announcement: "New items are coming soon!",
     showAnnouncement: true,
-    theme: "crimson",
+    theme: "vaiko",
     gameUrl: "",
     groupUrl: "",
     supportText: "Need help with a purchase? Message the VAI KO team in our Roblox group.",
     footerText: "VAI KO",
+    heroTitleKm: "សូមស្វាគមន៍មកកាន់",
+    heroSubtitleKm: "ទំនិញពិសេសសម្រាប់ VAI KO VC។ រាល់ការទិញធ្វើឡើងដោយសុវត្ថិភាពនៅលើ Roblox — អ្នកមិនចាំបាច់ប្រាប់ពាក្យសម្ងាត់ទេ។",
+    announcementKm: "ទំនិញថ្មីៗនឹងមកដល់ឆាប់ៗនេះ!",
+    supportTextKm: "ត្រូវការជំនួយពីការទិញ? សូមផ្ញើសារទៅក្រុម VAI KO នៅក្នុង Roblox group របស់យើង។",
   },
   items: [],
 };
@@ -29,10 +33,12 @@ export const KIND_LABEL: Record<ItemKind, string> = {
   rank: "Rank",
   gamepass: "Game Pass",
   ugc: "Clothing",
+  bundle: "Package",
   other: "Item",
 };
 
 export const THEMES: Record<ThemeName, { label: string; from: string; via: string; to: string; glowA: string; glowB: string }> = {
+  vaiko: { label: "VAI KO (black · red · gold)", from: "#991b1b", via: "#dc2626", to: "#f59e0b", glowA: "rgba(220,38,38,0.30)", glowB: "rgba(245,158,11,0.16)" },
   crimson: { label: "Crimson (deep red)", from: "#7f1d1d", via: "#dc2626", to: "#f43f5e", glowA: "rgba(185,28,28,0.32)", glowB: "rgba(244,63,94,0.18)" },
   royal: { label: "Royal (purple → red)", from: "#7c3aed", via: "#a855f7", to: "#ef4444", glowA: "rgba(126,34,206,0.28)", glowB: "rgba(220,38,38,0.16)" },
   inferno: { label: "Inferno (red → orange)", from: "#be123c", via: "#ef4444", to: "#f97316", glowA: "rgba(190,18,60,0.28)", glowB: "rgba(249,115,22,0.16)" },

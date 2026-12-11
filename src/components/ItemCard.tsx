@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { formatRobux } from "@/lib/format";
-import { KIND_LABEL } from "@/lib/shop-data";
+import { useT } from "@/lib/i18n";
 import type { ShopItem } from "@/lib/types";
 import BuyButton from "./BuyButton";
 import ItemArt from "./ItemArt";
@@ -12,6 +12,7 @@ import StockBadge from "./StockBadge";
 /** Product card with a 3D tilt and a spotlight that follows the pointer. */
 export default function ItemCard({ item, index = 0 }: { item: ShopItem; index?: number }) {
   const ref = useRef<HTMLElement>(null);
+  const { t } = useT();
 
   function onMove(e: React.PointerEvent) {
     const el = ref.current;
@@ -40,12 +41,12 @@ export default function ItemCard({ item, index = 0 }: { item: ShopItem; index?: 
       style={{ "--delay": `${Math.min(index, 8) * 70}ms`, "--accent": item.color } as React.CSSProperties}
       data-testid="item-card"
     >
-      <Link href={`/item?id=${item.id}`} className="tilt-layer block" aria-label={`View ${item.name}`}>
+      <Link href={`/item?id=${item.id}`} className="tilt-layer block" aria-label={t("home.view", { name: item.name })}>
         <ItemArt kind={item.kind} color={item.color} image={item.image} alt={item.name} badge={item.badge} size="sm" />
       </Link>
       <div className="flex flex-1 flex-col px-1 pt-4 pb-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">{KIND_LABEL[item.kind]}</span>
+          <span className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">{t(`kind.${item.kind}`)}</span>
           <StockBadge item={item} />
         </div>
         <Link href={`/item?id=${item.id}`} className="mt-1 text-lg font-bold text-white transition-colors hover:text-amber-200">{item.name}</Link>

@@ -1,3 +1,6 @@
+"use client";
+
+import { type TKey, useT } from "@/lib/i18n";
 import { isSafeImage } from "@/lib/shop-data";
 import type { ItemBadge, ItemKind } from "@/lib/types";
 
@@ -21,6 +24,19 @@ function Emblem({ kind, color }: { kind: ItemKind; color: string }) {
         <circle cx="8" cy="50" r="8" fill="#0e0b16" />
         <circle cx="92" cy="50" r="8" fill="#0e0b16" />
         <path d="M56 30L40 54h11l-4 16 16-24H52z" fill="#fff" />
+      </svg>
+    );
+  }
+  if (kind === "bundle") {
+    return (
+      <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden="true">
+        <rect x="12" y="40" width="76" height="50" rx="8" fill={color} />
+        <rect x="50" y="40" width="38" height="50" rx="8" fill="#000" opacity="0.18" />
+        <rect x="8" y="30" width="84" height="16" rx="5" fill={color} />
+        <rect x="8" y="38" width="84" height="8" rx="4" fill="#000" opacity="0.15" />
+        <rect x="44" y="30" width="12" height="60" fill="#fbbf24" />
+        <path d="M50 30c-6-14-26-16-24-4 1 6 14 6 24 4zM50 30c6-14 26-16 24-4-1 6-14 6-24 4z" fill="#fbbf24" />
+        <path d="M30 62l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1zM70 62l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff" opacity="0.9" />
       </svg>
     );
   }
@@ -62,6 +78,7 @@ export default function ItemArt({
   size?: "xs" | "sm" | "md" | "lg";
   className?: string;
 }) {
+  const { t } = useT();
   const emblem =
     size === "lg" ? "h-44 w-44 sm:h-52 sm:w-52" : size === "sm" ? "h-24 w-24" : size === "xs" ? "h-9 w-9" : "h-32 w-32";
   return (
@@ -72,7 +89,7 @@ export default function ItemArt({
       <div className="absolute inset-0 bg-[linear-gradient(115deg,transparent_30%,rgba(255,255,255,0.12)_45%,transparent_60%)] bg-[length:200%_100%] opacity-0 transition-opacity duration-500 group-hover:animate-shimmer group-hover:opacity-100" />
       <div className="absolute -bottom-10 left-1/2 h-32 w-48 -translate-x-1/2 rounded-full blur-3xl" style={{ background: `${color}66` }} />
       {badge && (
-        <span className="absolute top-3 left-3 z-10 rounded-full bg-brand-gradient px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase shadow">{badge}</span>
+        <span className="absolute top-3 left-3 z-10 rounded-full bg-brand-gradient px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase shadow">{t(`badge.${badge}` as TKey)}</span>
       )}
       {isSafeImage(image) ? (
         <>

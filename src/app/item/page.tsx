@@ -10,13 +10,14 @@ import ItemCard from "@/components/ItemCard";
 import StockBadge from "@/components/StockBadge";
 import { Container, Loading } from "@/components/PageShell";
 import { formatRobux } from "@/lib/format";
-import { KIND_LABEL } from "@/lib/shop-data";
+import { useT } from "@/lib/i18n";
 import { useStore } from "@/lib/store-context";
 
 function ItemView() {
   const params = useSearchParams();
   const id = params.get("id") ?? "";
   const { ready, getItem, items } = useStore();
+  const { t } = useT();
   if (!ready) return <Loading />;
 
   const item = getItem(id);
@@ -24,25 +25,21 @@ function ItemView() {
     return (
       <Container className="text-center">
         <div className="card mx-auto max-w-md p-10">
-          <h1 className="text-2xl font-bold text-white">Item not found</h1>
-          <Link href="/store" className="btn-primary mt-6">Back to shop</Link>
+          <h1 className="text-2xl font-bold text-white">{t("item.notFound")}</h1>
+          <Link href="/store" className="btn-primary mt-6">{t("item.back")}</Link>
         </div>
       </Container>
     );
   }
   const related = items.filter((i) => i.active && i.id !== item.id && i.kind === item.kind).slice(0, 3);
   const how =
-    item.kind === "ugc"
-      ? "After buying, the item is in your Roblox inventory. Equip it from the Avatar editor."
-      : item.kind === "other"
-        ? "After buying, rejoin VAI KO VC to receive it."
-        : "After buying, rejoin VAI KO VC. Your rank or pass activates automatically.";
+    item.kind === "ugc" ? t("item.how.ugc") : item.kind === "bundle" ? t("item.how.bundle") : item.kind === "other" ? t("item.how.other") : t("item.how.default");
 
   return (
     <Container>
-      <nav className="mb-6 text-sm text-zinc-500" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-white">Home</Link> <span className="mx-1">/</span>
-        <Link href={`/store?kind=${item.kind}`} className="hover:text-white">{KIND_LABEL[item.kind]}</Link> <span className="mx-1">/</span>
+      <nav className="mb-6 text-sm text-zinc-500" aria-label={t("item.breadcrumb")}>
+        <Link href="/" className="hover:text-white">{t("nav.home")}</Link> <span className="mx-1">/</span>
+        <Link href={`/store?kind=${item.kind}`} className="hover:text-white">{t(`kind.${item.kind}`)}</Link> <span className="mx-1">/</span>
         <span className="text-zinc-300">{item.name}</span>
       </nav>
       <div className="grid gap-10 lg:grid-cols-2">
@@ -51,7 +48,7 @@ function ItemView() {
         </div>
         <div className="animate-fade-up [animation-delay:80ms]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">{KIND_LABEL[item.kind]}</span>
+            <span className="text-xs font-semibold tracking-wider text-zinc-500 uppercase">{t(`kind.${item.kind}`)}</span>
             <StockBadge item={item} />
           </div>
           <h1 className="mt-2 text-3xl font-extrabold text-white sm:text-4xl" data-testid="item-title">{item.name}</h1>
@@ -67,13 +64,13 @@ function ItemView() {
           <div className="mt-6"><BuyButton item={item} full className="!py-4 !text-base" /></div>
           <div className="mt-5 flex gap-3 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-zinc-300">
             <InfoIcon className="mt-0.5 shrink-0 text-amber-300" />
-            <p>{how} Payment happens on roblox.com — never give anyone your password.</p>
+            <p>{how} {t("item.payNote")}</p>
           </div>
         </div>
       </div>
       {related.length > 0 && (
         <section className="mt-16">
-          <h2 className="mb-5 text-xl font-bold text-white">More {KIND_LABEL[item.kind].toLowerCase()} items</h2>
+          <h2 className="mb-5 text-xl font-bold text-white">{t("item.more")}</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((i, n) => <ItemCard key={i.id} item={i} index={n} />)}
           </div>

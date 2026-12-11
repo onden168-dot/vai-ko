@@ -10,7 +10,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "VAI KO · Official Shop", template: "%s · VAI KO" },
-  description: "Official VAI KO shop: ranks, game passes and outfits for VAI KO VC. Purchases are completed on Roblox.",
+  description: "VAI KO Official Shop: ranks, game passes, outfits and special packages for VAI KO VC. Purchases are completed on Roblox.",
 };
 
 export const viewport: Viewport = {
@@ -21,7 +21,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="km">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+      </head>
       <body className="font-sans antialiased">
         <Providers>
           <AnimatedBackground />

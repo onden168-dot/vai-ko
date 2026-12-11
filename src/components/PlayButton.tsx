@@ -1,14 +1,16 @@
 "use client";
 
-import { useStore } from "@/lib/store-context";
+import { useT } from "@/lib/i18n";
 import { isRobloxUrl } from "@/lib/shop-data";
+import { useStore } from "@/lib/store-context";
 
-export default function PlayButton({ className = "", label = "Play on Roblox" }: { className?: string; label?: string }) {
+export default function PlayButton({ className = "", label }: { className?: string; label?: string }) {
   const { settings } = useStore();
+  const { t } = useT();
   if (!isRobloxUrl(settings.gameUrl)) return null;
   return (
     <a href={settings.gameUrl} target="_blank" rel="noopener noreferrer" className={`btn-primary ${className}`} data-testid="play-button">
-      ▶ {label}
+      ▶ {label ?? t("nav.play")}
     </a>
   );
 }

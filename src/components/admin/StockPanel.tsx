@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { formatRobux } from "@/lib/format";
-import { KIND_LABEL, LOW_STOCK, stockState } from "@/lib/shop-data";
+import { type TKey, useT } from "@/lib/i18n";
+import { LOW_STOCK, stockState } from "@/lib/shop-data";
 import { useStore } from "@/lib/store-context";
 import type { ShopItem } from "@/lib/types";
 import ItemArt from "../ItemArt";
@@ -10,13 +11,7 @@ import StockBadge from "../StockBadge";
 
 type Filter = "all" | "limited" | "low" | "sold_out" | "unlimited";
 
-const FILTERS: { id: Filter; label: string; km: string }[] = [
-  { id: "all", label: "All", km: "ទាំងអស់" },
-  { id: "limited", label: "Limited", km: "មានកំណត់" },
-  { id: "low", label: "Low", km: "ជិតអស់" },
-  { id: "sold_out", label: "Sold out", km: "អស់" },
-  { id: "unlimited", label: "Unlimited", km: "គ្មានកំណត់" },
-];
+const FILTERS: Filter[] = ["all", "limited", "low", "sold_out", "unlimited"];
 
 function matches(item: ShopItem, f: Filter): boolean {
   const s = stockState(item);
@@ -30,14 +25,15 @@ function StockRow({ item }: { item: ShopItem }) {
   const [amount, setAmount] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const { t, te } = useT();
 
   const apply = (n: number | null, note?: string) => {
     if (n !== null && (!Number.isFinite(n) || n < 0)) {
-      setError("Enter a number of 0 or more.");
+      setError(t("st.needZero"));
       return;
     }
     const r = setStock(item.id, n === null ? null : Math.round(n));
-    setError(r.ok ? null : r.error);
+    setError(r.ok ? null : te(r.error));
     if (r.ok && note) {
       setFlash(note);
       window.setTimeout(() => setFlash(null), 1400);
@@ -55,20 +51,20 @@ function StockRow({ item }: { item: ShopItem }) {
         <div className="w-16 shrink-0"><ItemArt kind={item.kind} color={item.color} image={item.image} alt={item.name} size="xs" /></div>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold text-white">{item.name}</p>
-          <p className="text-sm text-zinc-400">{KIND_LABEL[item.kind]} · {formatRobux(item.robuxPrice)}</p>
+          <p className="text-sm text-zinc-400">{t(`kind.${item.kind}`)} · {formatRobux(item.robuxPrice)}</p>
           <div className="mt-1"><StockBadge item={item} /></div>
         </div>
         <div className="text-right">
           <p className={`text-3xl font-black tabular-nums ${tone}`} data-testid="stock-count">{item.stock === null ? "∞" : current}</p>
-          <p className="text-[11px] text-zinc-500">in stock · ក្នុងស្តុក</p>
+          <p className="text-[11px] text-zinc-500">{t("st.inStock")}</p>
         </div>
       </div>
 
       {item.stock === null ? (
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
-          <p className="flex-1 text-sm text-zinc-400">Unlimited: always available. <span className="text-zinc-500">គ្មានកំណត់</span></p>
-          <button type="button" className="btn-ghost !px-3 !py-2 !text-sm" onClick={() => apply(10, "Now limited")} aria-label={`Make ${item.name} limited`}>
-            Make limited · ដាក់កំណត់
+          <p className="flex-1 text-sm text-zinc-400">{t("st.unlimitedNote")}</p>
+          <button type="button" className="btn-ghost !px-3 !py-2 !text-sm" onClick={() => apply(10, t("st.nowLimited"))} aria-label={t("st.makeLimitedAria", { name: item.name })}>
+            {t("st.makeLimited")}
           </button>
         </div>
       ) : (
@@ -77,11 +73,11 @@ function StockRow({ item }: { item: ShopItem }) {
             <button
               type="button"
               className="btn-ghost !border-red-400/40 !px-3 !py-2 !text-sm"
-              onClick={() => apply(Math.max(0, current - 1), "−1 sold")}
+              onClick={() => apply(Math.max(0, current - 1), t("st.soldNote"))}
               disabled={current === 0}
-              aria-label={`Sold one ${item.name}`}
+              aria-label={t("st.sold1Aria", { name: item.name })}
             >
-              Sold 1 · លក់ 1
+              {t("st.sold1")}
             </button>
             {[1, 5, 10, 50].map((n) => (
               <button
@@ -89,12 +85,12 @@ function StockRow({ item }: { item: ShopItem }) {
                 type="button"
                 className="btn-ghost !px-3 !py-2 !text-sm"
                 onClick={() => apply(current + n, `+${n}`)}
-                aria-label={`Add ${n} ${item.name}`}
+                aria-label={t("st.addNAria", { n, name: item.name })}
               >
                 +{n}
               </button>
             ))}
-            <button type="button" className="btn-ghost !px-3 !py-2 !text-sm" onClick={() => apply(null, "Unlimited")} aria-label={`Make ${item.name} unlimited`}>
+            <button type="button" className="btn-ghost !px-3 !py-2 !text-sm" onClick={() => apply(null, t("st.unlimited"))} aria-label={t("st.makeUnlimitedAria", { name: item.name })}>
               ∞
             </button>
           </div>
@@ -106,12 +102,12 @@ function StockRow({ item }: { item: ShopItem }) {
             noValidate
           >
             <input
-              aria-label={`Amount for ${item.name}`}
+              aria-label={t("st.amountAria", { name: item.name })}
               type="number"
               inputMode="numeric"
               min="0"
               step="1"
-              placeholder="Amount · ចំនួន"
+              placeholder={t("st.amount")}
               className="input !w-40 !px-3 !py-2"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
@@ -124,21 +120,21 @@ function StockRow({ item }: { item: ShopItem }) {
                 apply(current + parsed, `+${parsed}`);
                 setAmount("");
               }}
-              aria-label={`Add amount to ${item.name}`}
+              aria-label={t("st.addAria", { name: item.name })}
             >
-              Add · បន្ថែម
+              {t("st.add")}
             </button>
             <button
               type="button"
               className="btn-ghost !px-4 !py-2 !text-sm"
               disabled={Number.isNaN(parsed)}
               onClick={() => {
-                apply(parsed, `Set to ${parsed}`);
+                apply(parsed, t("st.setTo", { n: parsed }));
                 setAmount("");
               }}
-              aria-label={`Set stock of ${item.name}`}
+              aria-label={t("st.setAria", { name: item.name })}
             >
-              Set · កំណត់
+              {t("st.set")}
             </button>
             {flash && <span className="text-sm font-semibold text-emerald-300" role="status">{flash} ✓</span>}
           </form>
@@ -156,6 +152,7 @@ export default function StockPanel() {
   const [filter, setFilter] = useState<Filter>("all");
   const [refill, setRefill] = useState("20");
   const [bulkNote, setBulkNote] = useState<string | null>(null);
+  const { t } = useT();
 
   const limited = items.filter((i) => i.stock !== null);
   const low = items.filter((i) => stockState(i) === "low");
@@ -168,28 +165,28 @@ export default function StockPanel() {
   }, [items, filter, query]);
 
   const stats = [
-    { label: "Limited items", km: "ទំនិញមានកំណត់", value: limited.length },
-    { label: "Units in stock", km: "ចំនួនក្នុងស្តុក", value: units },
-    { label: "Low stock", km: "ជិតអស់", value: low.length, warn: low.length > 0 },
-    { label: "Sold out", km: "អស់ស្តុក", value: out.length, warn: out.length > 0 },
+    { label: t("st.limitedItems"), value: limited.length },
+    { label: t("st.units"), value: units },
+    { label: t("st.low"), value: low.length, warn: low.length > 0 },
+    { label: t("st.soldOut"), value: out.length, warn: out.length > 0 },
   ];
 
   const refillN = Number(refill);
   const refillAll = () => {
     if (!Number.isInteger(refillN) || refillN < 1) {
-      setBulkNote("Enter a number of 1 or more.");
+      setBulkNote(t("st.needOne"));
       return;
     }
     const targets = [...out, ...low];
     targets.forEach((i) => setStock(i.id, Math.max(i.stock ?? 0, refillN)));
-    setBulkNote(`Refilled ${targets.length} item${targets.length === 1 ? "" : "s"} to ${refillN}.`);
+    setBulkNote(t("st.refilled", { n: targets.length, to: refillN }));
   };
 
   if (items.length === 0) {
     return (
       <div className="card p-8 text-center" data-testid="stock-empty">
-        <p className="text-lg font-bold text-white">No items yet</p>
-        <p className="mt-1 text-sm text-zinc-400">Add an item in the Items tab first. · សូមបន្ថែមទំនិញនៅផ្ទាំង Items ជាមុនសិន។</p>
+        <p className="text-lg font-bold text-white">{t("st.emptyTitle")}</p>
+        <p className="mt-1 text-sm text-zinc-400">{t("st.emptyBody")}</p>
       </div>
     );
   }
@@ -199,7 +196,7 @@ export default function StockPanel() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className={`card p-4 ${s.warn ? "border-amber-400/40" : ""}`}>
-            <p className="text-xs text-zinc-400">{s.label} · {s.km}</p>
+            <p className="text-xs text-zinc-400">{s.label}</p>
             <p className={`mt-1 text-2xl font-black ${s.warn ? "text-amber-300" : "text-white"}`}>{s.value}</p>
           </div>
         ))}
@@ -207,11 +204,11 @@ export default function StockPanel() {
 
       {(low.length > 0 || out.length > 0) && (
         <div className="space-y-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100" role="status" data-testid="restock-alert">
-          <p><strong>Restock soon · ត្រូវបំពេញស្តុក:</strong> {[...out, ...low].map((i) => i.name).join(", ")}</p>
+          <p><strong>{t("st.restock")}</strong> {[...out, ...low].map((i) => i.name).join(", ")}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <span>Refill all to</span>
+            <span>{t("st.refillTo")}</span>
             <input
-              aria-label="Refill amount"
+              aria-label={t("st.refillAmount")}
               type="number"
               min="1"
               className="input !w-24 !px-3 !py-1.5"
@@ -219,7 +216,7 @@ export default function StockPanel() {
               onChange={(e) => setRefill(e.target.value)}
             />
             <button type="button" className="btn-primary !px-4 !py-1.5 !text-sm" onClick={refillAll} data-testid="refill-all">
-              Refill all · បំពេញទាំងអស់
+              {t("st.refillAll")}
             </button>
             {bulkNote && <span className="font-semibold">{bulkNote}</span>}
           </div>
@@ -229,36 +226,35 @@ export default function StockPanel() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <input
           type="search"
-          aria-label="Search items"
-          placeholder="Search · ស្វែងរក"
+          aria-label={t("st.search")}
+          placeholder={t("st.search")}
           className="input sm:!w-64"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter stock">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t("st.filter")}>
           {FILTERS.map((f) => (
             <button
-              key={f.id}
+              key={f}
               type="button"
-              aria-pressed={filter === f.id}
-              onClick={() => setFilter(f.id)}
+              aria-pressed={filter === f}
+              onClick={() => setFilter(f)}
               className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                filter === f.id ? "border-[var(--brand-via)] bg-[var(--brand-via)]/20 text-white" : "border-white/10 text-zinc-400 hover:text-white"
+                filter === f ? "border-[var(--brand-via)] bg-[var(--brand-via)]/20 text-white" : "border-white/10 text-zinc-400 hover:text-white"
               }`}
             >
-              {f.label} · {f.km}
+              {t(`f.${f}` as TKey)}
             </button>
           ))}
         </div>
       </div>
 
       <p className="text-sm text-zinc-400">
-        Tap <strong>Sold 1</strong> when someone buys, or <strong>Add</strong> when you get more. Changes save as a draft; press Publish to show them to everyone.
-        Items with {LOW_STOCK} or fewer left show &ldquo;Only N left&rdquo;.
+        {t("st.help", { n: LOW_STOCK })}
       </p>
 
       {shown.length === 0 ? (
-        <p className="card p-6 text-center text-sm text-zinc-400" data-testid="stock-no-match">No items match. · រកមិនឃើញ</p>
+        <p className="card p-6 text-center text-sm text-zinc-400" data-testid="stock-no-match">{t("st.noMatch")}</p>
       ) : (
         <ul className="space-y-3">
           {shown.map((i) => <StockRow key={i.id} item={i} />)}

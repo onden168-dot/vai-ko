@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ADMIN_PATH } from "@/lib/config";
+import { LangToggle, useT } from "@/lib/i18n";
 import { useStore } from "@/lib/store-context";
 import { CloseIcon, LogoutIcon, MenuIcon } from "./Icons";
 import Logo from "./Logo";
@@ -13,6 +14,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { isAdmin, logout } = useStore();
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -26,9 +28,9 @@ export default function Navbar() {
   useEffect(() => setOpen(false), [pathname]);
 
   const links = [
-    { href: "/", label: "Home" },
-    { href: "/store", label: "Shop" },
-    ...(isAdmin ? [{ href: ADMIN_PATH, label: "Studio" }] : []),
+    { href: "/", label: t("nav.home") },
+    { href: "/store", label: t("nav.shop") },
+    ...(isAdmin ? [{ href: ADMIN_PATH, label: t("nav.studio") }] : []),
   ];
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -58,14 +60,15 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           {isAdmin && (
             <button type="button" onClick={handleLogout} className="hidden items-center gap-2 rounded-xl px-3 py-2 text-sm text-zinc-300 hover:bg-white/10 hover:text-white md:flex">
-              <LogoutIcon width={18} height={18} /> Log out
+              <LogoutIcon width={18} height={18} /> {t("nav.logout")}
             </button>
           )}
+          <LangToggle />
           <PlayButton className="hidden !py-2 md:inline-flex" />
           <button
             type="button"
             className="grid h-10 w-10 place-items-center rounded-xl text-zinc-300 transition hover:bg-white/10 md:hidden"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? t("nav.closeMenu") : t("nav.openMenu")}
             aria-expanded={open}
             data-testid="mobile-menu-toggle"
             onClick={() => setOpen((o) => !o)}
@@ -92,7 +95,7 @@ export default function Navbar() {
             {isAdmin && (
               <li>
                 <button type="button" onClick={handleLogout} className="btn-ghost w-full">
-                  <LogoutIcon width={18} height={18} /> Log out
+                  <LogoutIcon width={18} height={18} /> {t("nav.logout")}
                 </button>
               </li>
             )}

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatRobux } from "@/lib/format";
-import { KIND_LABEL, isRobloxUrl, stockState } from "@/lib/shop-data";
+import { useT } from "@/lib/i18n";
+import { isRobloxUrl, stockState } from "@/lib/shop-data";
 import type { ShopItem } from "@/lib/types";
 import ItemArt from "./ItemArt";
 import StockBadge from "./StockBadge";
@@ -11,6 +12,7 @@ import StockBadge from "./StockBadge";
 /** A confirmation popup that sends the buyer to the real Roblox page. No payment happens on this site. */
 function BuyDialog({ item, onClose }: { item: ShopItem; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const { t } = useT();
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -26,10 +28,7 @@ function BuyDialog({ item, onClose }: { item: ShopItem; onClose: () => void }) {
     };
   }, [onClose]);
 
-  const steps =
-    item.kind === "ugc"
-      ? ["Open the item on Roblox", "Tap Buy and confirm with your Robux", "Wear it from your Avatar page"]
-      : ["Open the item on Roblox", "Tap Buy and confirm with your Robux", "Rejoin VAI KO VC: it unlocks automatically"];
+  const steps = [t("buy.step1"), t("buy.step2"), item.kind === "ugc" ? t("buy.step3.ugc") : t("buy.step3")];
 
   return createPortal(
     <div className="buy-overlay fixed inset-0 z-[100] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
@@ -46,14 +45,14 @@ function BuyDialog({ item, onClose }: { item: ShopItem; onClose: () => void }) {
           type="button"
           onClick={onClose}
           className="absolute top-3 right-3 grid h-9 w-9 place-items-center rounded-full text-zinc-400 transition hover:bg-white/10 hover:text-white"
-          aria-label="Close"
+          aria-label={t("buy.close")}
         >
           ✕
         </button>
         <div className="flex items-center gap-4 pr-8">
           <div className="w-20 shrink-0"><ItemArt kind={item.kind} color={item.color} image={item.image} alt={item.name} size="xs" /></div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">{KIND_LABEL[item.kind]}</p>
+            <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">{t(`kind.${item.kind}`)}</p>
             <h2 id="buy-title" className="truncate text-xl font-black text-white">{item.name}</h2>
             <p className="text-gradient-animated text-lg font-black">{formatRobux(item.robuxPrice)}</p>
             <StockBadge item={item} />
@@ -70,7 +69,7 @@ function BuyDialog({ item, onClose }: { item: ShopItem; onClose: () => void }) {
         </ol>
 
         <p className="mt-4 text-xs text-zinc-500">
-          You pay on roblox.com with your own account. Never give anyone your password.
+          {t("buy.note")}
         </p>
 
         <a
@@ -81,7 +80,7 @@ function BuyDialog({ item, onClose }: { item: ShopItem; onClose: () => void }) {
           data-testid="buy-continue"
           onClick={onClose}
         >
-          Continue to Roblox ↗
+          {t("buy.continue")}
         </a>
       </div>
     </div>,
@@ -91,19 +90,20 @@ function BuyDialog({ item, onClose }: { item: ShopItem; onClose: () => void }) {
 
 export default function BuyButton({ item, className = "", full = false }: { item: ShopItem; className?: string; full?: boolean }) {
   const [open, setOpen] = useState(false);
+  const { t } = useT();
   const close = useCallback(() => setOpen(false), []);
 
   if (stockState(item) === "sold_out") {
     return (
       <span className={`btn-ghost cursor-not-allowed opacity-60 ${full ? "w-full" : ""} ${className}`} aria-disabled="true" data-testid="sold-out">
-        Sold out
+        {t("buy.soldOut")}
       </span>
     );
   }
   if (!isRobloxUrl(item.robloxUrl)) {
     return (
       <span className={`btn-ghost cursor-not-allowed opacity-60 ${full ? "w-full" : ""} ${className}`} aria-disabled="true" data-testid="coming-soon">
-        Coming soon
+        {t("buy.comingSoon")}
       </span>
     );
   }
@@ -115,9 +115,9 @@ export default function BuyButton({ item, className = "", full = false }: { item
         className={`btn-primary btn-shine ${full ? "w-full" : ""} ${className}`}
         data-testid="buy-button"
         aria-haspopup="dialog"
-        aria-label={`Buy ${item.name}`}
+        aria-label={t("buy.aria", { name: item.name })}
       >
-        Buy now
+        {t("buy.now")}
       </button>
       {open && <BuyDialog item={item} onClose={close} />}
     </>

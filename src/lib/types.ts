@@ -1,4 +1,4 @@
-export type ItemKind = "rank" | "gamepass" | "ugc" | "other";
+export type ItemKind = "rank" | "gamepass" | "ugc" | "bundle" | "other";
 
 export type ItemBadge = "" | "Popular" | "Best value" | "New" | "Limited";
 
@@ -28,7 +28,7 @@ export interface ShopItem {
 
 export type ItemInput = Omit<ShopItem, "id" | "createdAt" | "updatedAt">;
 
-export type ThemeName = "crimson" | "royal" | "inferno" | "neon" | "gold";
+export type ThemeName = "vaiko" | "crimson" | "royal" | "inferno" | "neon" | "gold";
 
 /** Everything the admin can edit about the shop's look, copy and links. */
 export interface ShopSettings {
@@ -44,6 +44,11 @@ export interface ShopSettings {
   groupUrl: string;
   supportText: string;
   footerText: string;
+  /** Khmer versions shown when a visitor picks ខ្មែរ. Empty = use the English text. */
+  heroTitleKm: string;
+  heroSubtitleKm: string;
+  announcementKm: string;
+  supportTextKm: string;
 }
 
 export interface ShopData {

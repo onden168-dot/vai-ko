@@ -8,7 +8,7 @@ import { useStore } from "@/lib/store-context";
 export default function ThemeStyle() {
   const { settings } = useStore();
   useEffect(() => {
-    const t = THEMES[settings.theme] ?? THEMES.crimson;
+    const t = THEMES[settings.theme] ?? THEMES.vaiko;
     const r = document.documentElement.style;
     r.setProperty("--brand-from", t.from);
     r.setProperty("--brand-via", t.via);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n";
 import { useStore } from "@/lib/store-context";
 
 /**
@@ -13,58 +14,57 @@ export default function PublishPanel() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [paste, setPaste] = useState("");
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const { t, te } = useT();
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(json);
-      setMsg({ ok: true, text: "Copied! Send it to Claude, or paste it into shop-data.ts on GitHub." });
+      setMsg({ ok: true, text: t("pub.copied") });
     } catch {
-      setMsg({ ok: false, text: "Copy was blocked — select the text below and copy it manually." });
+      setMsg({ ok: false, text: t("pub.blocked") });
     }
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-2" data-testid="publish-panel">
       <section className="card space-y-4 p-5 sm:p-6">
-        <h3 className="text-lg font-bold text-white">Publish your changes</h3>
+        <h3 className="text-lg font-bold text-white">{t("pub.title")}</h3>
         <p className="text-sm leading-relaxed text-zinc-400">
-          {hasDraft
-            ? "You have unpublished changes. Visitors still see the old shop until you publish."
-            : "No unpublished changes — visitors see exactly what you see."}
+          {hasDraft ? t("pub.hasDraft") : t("pub.noDraft")}
         </p>
         <ol className="list-decimal space-y-1.5 pl-5 text-sm text-zinc-300">
-          <li>Tap <strong>Copy shop data</strong>.</li>
-          <li>Send it to Claude (“publish this”), or paste it over <code className="text-amber-200">DEFAULT_SHOP</code> in <code className="text-amber-200">src/lib/shop-data.ts</code> on GitHub.</li>
-          <li>The site rebuilds and goes live in about a minute.</li>
+          <li>{t("pub.step1")}</li>
+          <li>{t("pub.step2")}</li>
+          <li>{t("pub.step3")}</li>
         </ol>
-        <button type="button" className="btn-primary w-full" onClick={copy} data-testid="copy-json">Copy shop data</button>
+        <button type="button" className="btn-primary w-full" onClick={copy} data-testid="copy-json">{t("pub.copy")}</button>
         {msg && <p aria-live="polite" className={`text-sm ${msg.ok ? "text-emerald-300" : "text-amber-300"}`}>{msg.text}</p>}
-        <textarea readOnly aria-label="Shop data JSON" className="input h-48 font-mono !text-xs" value={json} data-testid="json-out" />
+        <textarea readOnly aria-label={t("pub.json")} className="input h-48 font-mono !text-xs" value={json} data-testid="json-out" />
       </section>
       <section className="card space-y-4 p-5 sm:p-6">
-        <h3 className="text-lg font-bold text-white">Load shop data</h3>
-        <p className="text-sm text-zinc-400">Paste shop data to continue editing it here.</p>
-        <textarea aria-label="Paste shop data" className="input h-40 font-mono !text-xs" value={paste} onChange={(e) => setPaste(e.target.value)} />
+        <h3 className="text-lg font-bold text-white">{t("pub.loadTitle")}</h3>
+        <p className="text-sm text-zinc-400">{t("pub.loadBody")}</p>
+        <textarea aria-label={t("pub.paste")} className="input h-40 font-mono !text-xs" value={paste} onChange={(e) => setPaste(e.target.value)} />
         <button
           type="button"
           className="btn-ghost w-full"
           disabled={!paste.trim()}
           onClick={() => {
             const r = importJson(paste);
-            setMsg(r.ok ? { ok: true, text: "Loaded into your preview." } : { ok: false, text: r.error });
+            setMsg(r.ok ? { ok: true, text: t("pub.loaded") } : { ok: false, text: te(r.error) });
           }}
         >
-          Load into preview
+          {t("pub.load")}
         </button>
         {hasDraft &&
           (confirmDiscard ? (
             <div className="flex gap-2">
-              <button type="button" className="btn-danger flex-1" onClick={() => { discardDraft(); setConfirmDiscard(false); }}>Yes, discard</button>
-              <button type="button" className="btn-ghost flex-1" onClick={() => setConfirmDiscard(false)}>Cancel</button>
+              <button type="button" className="btn-danger flex-1" onClick={() => { discardDraft(); setConfirmDiscard(false); }}>{t("pub.yesDiscard")}</button>
+              <button type="button" className="btn-ghost flex-1" onClick={() => setConfirmDiscard(false)}>{t("pub.cancel")}</button>
             </div>
           ) : (
             <button type="button" className="btn-danger w-full" onClick={() => setConfirmDiscard(true)} data-testid="discard">
-              Discard unpublished changes
+              {t("pub.discard")}
             </button>
           ))}
       </section>

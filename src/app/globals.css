@@ -8,7 +8,7 @@
   --color-brand-red: #ef4444;
   --color-brand-rose: #f43f5e;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", "Kantumruy Pro", "Noto Sans Khmer", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-float: float 6s ease-in-out infinite;
@@ -68,11 +68,11 @@
 @layer base {
   :root {
     /* Overridden at runtime by the admin-selected theme (ThemeStyle). */
-    --brand-from: #7f1d1d;
+    --brand-from: #991b1b;
     --brand-via: #dc2626;
-    --brand-to: #f43f5e;
-    --glow-a: rgba(185, 28, 28, 0.32);
-    --glow-b: rgba(244, 63, 94, 0.18);
+    --brand-to: #f59e0b;
+    --glow-a: rgba(220, 38, 38, 0.3);
+    --glow-b: rgba(245, 158, 11, 0.16);
   }
   html {
     color-scheme: dark;
@@ -91,7 +91,7 @@
     background: rgb(220 38 38 / 0.45);
   }
   :focus-visible {
-    outline: 2px solid #f43f5e;
+    outline: 2px solid #f59e0b;
     outline-offset: 2px;
   }
   input,
@@ -125,6 +125,9 @@
   }
   .card {
     @apply glass rounded-2xl;
+  }
+  .tilt-card:hover {
+    border-color: rgb(245 158 11 / 0.38);
   }
 }
 
@@ -250,8 +253,8 @@
 
 /* Red neon edge that breathes on featured and empty-state cards */
 @keyframes edge-pulse {
-  0%, 100% { box-shadow: 0 0 0 1px rgb(244 63 94 / 0.25), 0 0 24px -6px rgb(220 38 38 / 0.35); }
-  50% { box-shadow: 0 0 0 1px rgb(244 63 94 / 0.55), 0 0 44px -4px rgb(220 38 38 / 0.6); }
+  0%, 100% { box-shadow: 0 0 0 1px rgb(245 158 11 / 0.28), 0 0 24px -6px rgb(220 38 38 / 0.35); }
+  50% { box-shadow: 0 0 0 1px rgb(245 158 11 / 0.55), 0 0 44px -4px rgb(220 38 38 / 0.6); }
 }
 .edge-pulse { animation: edge-pulse 3.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .edge-pulse { animation: none; } }
@@ -260,5 +263,10 @@
 @keyframes buy-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes buy-rise { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
 .buy-overlay { animation: buy-fade 0.2s ease-out; }
-.buy-sheet { animation: buy-rise 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2); box-shadow: 0 0 0 1px rgb(244 63 94 / 0.35), 0 30px 80px -20px rgb(220 38 38 / 0.55); }
+.buy-sheet { animation: buy-rise 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2); box-shadow: 0 0 0 1px rgb(245 158 11 / 0.4), 0 30px 80px -20px rgb(220 38 38 / 0.55); }
 @media (prefers-reduced-motion: reduce) { .buy-overlay, .buy-sheet { animation: none; } }
+
+/* Khmer script needs taller lines so marks above and below letters are not clipped. */
+html[lang="km"] body { line-height: 1.7; }
+html[lang="km"] :is(h1, h2, h3) { line-height: 1.45 !important; }
+html[lang="km"] .uppercase { letter-spacing: 0.02em !important; }
